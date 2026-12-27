@@ -1,6 +1,6 @@
 # Photorealistic Worlds — Antigravity Workspace Rules
 
-These instructions are loaded automatically by Google Antigravity (App, IDE, and `agy` CLI) whenever you work inside this repository. Follow them strictly when driving Blender via `mcp-for-blender` (`localhost:9876`) or editing Unreal Engine 5.9 / scene scripts.
+These instructions are loaded automatically by Google Antigravity (App, IDE, and `agy` CLI) whenever you work inside this repository. Follow them strictly when driving Blender via the official **Blender** Antigravity Marketplace plugin (**Blender Lab MCP server**) or editing Unreal Engine 5.9 / scene scripts.
 
 ---
 
@@ -53,10 +53,11 @@ Never shift the scene origin or rescale the displaced terrain independently of `
 ## 3. Mandatory Blender MCP Workflow
 
 1. **Inspect first:** At the start of any session, query `bpy.app.version`, active render engine/device, collections, and existing objects in the open Blender scene before changing anything.
-2. **Ground in references:** Open and inspect the relevant photo(s) in `bhopal/bhojtal/references/` before modeling geometry, placing props, or dialing materials and sky colors.
-3. **Idempotent `bpy` code:** Reuse materials by name (`bpy.data.materials.get(...)`), place new geometry cleanly in `02_Blockout` or `03_Landmarks`, and hide/replace placeholder meshes instead of piling up duplicates.
-4. **Capture and critique every pass:** After each modeling, material, or lighting change, capture viewport screenshots or quick Cycles renders via MCP from the matching camera (`Cam_01`–`Cam_05`). Explicitly compare silhouette, proportions, grounding (no floating/sunken bases), material roughness, and lighting against the reference photo before declaring the step complete.
-5. **Hero human anatomy rule (Raja Bhoj Statue):** Do **not** build the 9.7 m Raja Bhoj human sculpture out of primitive cylinders, cones, or spheres in `bpy`. Guide the user to generate a dedicated image-to-3D `.glb`/`.fbx` mesh from `02_statue_raja_bhoja_profile_2715x4272.jpg` and `03_statue_raja_bhoja_front_2446x3514.jpg` (external tool or optional configured MCP mesh generator), then import, normalize scale (`9.7 m` tall resting cleanly atop the bastion rim facing NNE toward VIP Road), and apply a patinated dark-bronze PBR shader via `bpy`.
+2. **Never reset Blender with `read_factory_settings()`:** Never call `bpy.ops.wm.read_factory_settings()` — it unloads the official Blender Lab MCP add-on and disconnects Antigravity. Delete/replace specific objects individually instead.
+3. **Ground in references:** Open and inspect the relevant photo(s) in `bhopal/bhojtal/references/` before modeling geometry, placing props, or dialing materials and sky colors.
+4. **Idempotent `bpy` code:** Reuse materials by name (`bpy.data.materials.get(...)`), place new geometry cleanly in `02_Blockout` or `03_Landmarks`, and hide/replace placeholder meshes instead of piling up duplicates.
+5. **Capture and critique every pass:** After each modeling, material, or lighting change, capture viewport screenshots or quick Cycles renders via MCP from the matching camera (`Cam_01`–`Cam_05`). Explicitly compare silhouette, proportions, grounding (no floating/sunken bases), material roughness, and lighting against the reference photo before declaring the step complete.
+6. **Hero human anatomy rule (Raja Bhoj Statue):** Do **not** build the 9.7 m Raja Bhoj human sculpture out of primitive cylinders, cones, or spheres in `bpy`. Guide the user to generate a dedicated image-to-3D `.glb`/`.fbx` mesh from `02_statue_raja_bhoja_profile_2715x4272.jpg` and `03_statue_raja_bhoja_front_2446x3514.jpg` using Antigravity's **Meshy** or **Tripo 3D** Marketplace plugins (or any external image-to-3D tool), then import, normalize scale (`9.7 m` tall resting cleanly atop the bastion rim facing NNE toward VIP Road), and apply a patinated dark-bronze PBR shader via `bpy`.
 
 ---
 
@@ -73,6 +74,6 @@ Never shift the scene origin or rescale the displaced terrain independently of `
 ## 5. Apple Silicon M3 Pro (18 GB Unified RAM) Guardrails
 
 - **Cycles GPU settings:** Render with `CYCLES` + **Metal** (Apple M3 Pro GPU enabled, CPU unchecked) + **MetalRT** hardware ray tracing enabled + GPU-accelerated **OpenImageDenoise**. Use `32` samples for interactive preview checks and `64–128` samples for final stills.
-- **Texture & HDRI budget:** Cap Poly Haven textures and HDRIs at **1K–2K**. Never download 4K/8K textures — they bloat 18 GB unified memory and block Blender's main thread during downloads.
+- **Texture & HDRI budget:** Use procedural Principled BSDF shaders or cap downloaded Poly Haven CC0 textures and HDRIs (saved under `bhopal/bhojtal/textures/`) at **1K–2K**. Never download 4K/8K textures — they bloat 18 GB unified memory and slow down scene loads.
 - **Instancing over unique copies:** Use linked object data (`mesh` sharing) or Geometry Nodes instancing for repeated VIP Road lamps, teal railing posts, broadleaf trees, and distant buildings.
 - **Incremental saves & Git hygiene:** Save milestone `.blend` files under `bhopal/bhojtal/scenes/` (e.g., `bhojtal_v01_base.blend`, `bhojtal_v02_bastion.blend`) before major edits. Do **not** pack multi-hundred-MB texture caches into `.blend` files intended for GitHub (100 MB per-file GitHub limit).

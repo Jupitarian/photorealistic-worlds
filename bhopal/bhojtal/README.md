@@ -54,18 +54,16 @@ bhopal/bhojtal/
 
 ---
 
-## Google Antigravity + Gemini + Blender MCP (Recommended Local Workflow)
+## Google Antigravity + Gemini + Official Blender Plugin (Recommended Local Workflow)
 
-You can drive the entire Blender build locally using **Google Antigravity + Gemini (Neon, Helium, or Orchestrator)** via [`mcp-for-blender`](https://github.com/ahujasid/mcp-for-blender) — no Claude or OpenAI subscription required.
+You can drive the entire Blender build locally using **Google Antigravity + Gemini (Neon, Helium, or Orchestrator)** and the **official `Blender` Marketplace plugin** ([Blender Lab MCP server](https://www.blender.org/lab/mcp-server/)) — no Claude, OpenAI, Homebrew, or `uv` required (requires **Blender 5.1+**).
 
 * **Full macOS Apple M3 Pro (18 GB) Setup & Starter Prompts:** [`docs/antigravity_blender_macos.md`](docs/antigravity_blender_macos.md)
-* **Automatic Workspace Rules:** [`../../GEMINI.md`](../../GEMINI.md) (loaded automatically when you open the `photorealistic-worlds` repo root in Antigravity App, IDE, or `agy` CLI)
+* **Automatic Workspace Rules:** [`../../GEMINI.md`](../../GEMINI.md) (loaded automatically when you open the `photorealistic-worlds` repo root in a local Antigravity conversation)
 
-```bash
-brew install uv
-uvx mcp-for-blender setup
-# Select Antigravity, restart Antigravity (Cmd+Q), keep Blender open (N -> MCP for Blender)
-```
+1. In Antigravity: **Plugins → Marketplace** → search **`blender`** → click **`+`** on **Blender**.
+2. In **Blender 5.1+**: install, enable, and start the official [Blender Lab MCP add-on](https://www.blender.org/lab/mcp-server/).
+3. Open `~/photorealistic-worlds` locally in Antigravity and start with **Prompt 0** in [`docs/antigravity_blender_macos.md`](docs/antigravity_blender_macos.md).
 
 ---
 
