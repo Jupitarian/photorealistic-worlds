@@ -1,0 +1,49 @@
+{
+  "heightmap_file": "terrain/bhojtal_heightmap_ue5_253x253_16bit.png",
+  "width_px": 253,
+  "height_px": 253,
+  "bit_depth": 16,
+  "color_type": "grayscale (16-bit unsigned integer, top row = North)",
+  "tile_size_m": 2016.0,
+  "quad_size_m": 8.0,
+  "gps_bounds": {
+    "min_lat": 23.247401,
+    "max_lat": 23.265605,
+    "min_lon": 77.383157,
+    "max_lon": 77.402868
+  },
+  "origin_gps": {
+    "name": "Statue of Raja Bhoj (OSM node 3788677672)",
+    "lat": 23.2565032,
+    "lon": 77.3930124
+  },
+  "elevation_source": "NASA SRTM 30m (1-arcsecond DEM via OpenTopoData API, sampled at 64x64 = 32m native spacing)",
+  "raw_min_elev_m": 498.0,
+  "raw_max_elev_m": 569.0,
+  "min_elev_m": 497.0,
+  "max_elev_m": 570.0,
+  "range_m": 73.0,
+  "water_level_m": 506.0,
+  "unreal_engine_5_9": {
+    "coordinate_note": "+X = East, -Y = North (matches top-to-bottom PNG row order with zero flip), +Z = Up, units = cm",
+    "recommended_section_size": "63x63 quads (2x2 sections, 2x2 components = 253x253 overall)",
+    "scale_x": 800.0,
+    "scale_y": 800.0,
+    "scale_z": 14.2578,
+    "actor_location_cm": [
+      0.0,
+      0.0,
+      2750.0
+    ],
+    "water_plane_z_cm": 0.0
+  },
+  "blender": {
+    "coordinate_note": "+X = East, +Y = North, +Z = Up, units = meters",
+    "plane_size_m": 2016.0,
+    "subdivisions": 252,
+    "displace_strength_m": 73.0,
+    "displace_midlevel": 0.123288,
+    "color_space": "Non-Color",
+    "water_plane_z_m": 0.0
+  }
+}

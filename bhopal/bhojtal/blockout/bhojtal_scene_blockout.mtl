@@ -1,0 +1,38 @@
+# Bhojtal 3D Greybox Blockout Materials
+newmtl TerrainMat
+Kd 0.28 0.36 0.22
+Ka 0.05 0.05 0.05
+Ks 0.05 0.05 0.05
+Ns 10.0
+
+newmtl WaterMat
+Kd 0.06 0.19 0.28
+Ka 0.02 0.04 0.06
+Ks 0.85 0.85 0.85
+Ns 180.0
+d 0.88
+
+newmtl RoadAsphaltMat
+Kd 0.16 0.16 0.18
+Ks 0.10 0.10 0.10
+Ns 20.0
+
+newmtl BridgeMat
+Kd 0.72 0.72 0.74
+Ks 0.20 0.20 0.20
+Ns 35.0
+
+newmtl BastionStoneMat
+Kd 0.24 0.20 0.19
+Ks 0.08 0.08 0.08
+Ns 15.0
+
+newmtl StatueBronzeMat
+Kd 0.26 0.22 0.16
+Ks 0.65 0.52 0.32
+Ns 95.0
+
+newmtl BuildingMassingMat
+Kd 0.64 0.61 0.56
+Ks 0.08 0.08 0.08
+Ns 12.0

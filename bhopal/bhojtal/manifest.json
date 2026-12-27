@@ -1,0 +1,251 @@
+{
+  "pack_name": "bhopal-bhojtal-3d-pack",
+  "version": "1.0.0",
+  "created_utc": "2026-12-27",
+  "origin": {
+    "name": "Statue of Raja Bhoj",
+    "osm_id": "node/3788677672",
+    "lat": 23.2565032,
+    "lon": 77.3930124,
+    "water_level_m": 506.0
+  },
+  "projection": {
+    "method": "Local tangent equirectangular around origin (meters)",
+    "m_per_deg_lat": 110746.0,
+    "m_per_deg_lon": 102274.8492,
+    "blender_axes": "+X East, +Y North, +Z Up (meters)",
+    "ue5_axes": "+X East, -Y North, +Z Up (centimeters)"
+  },
+  "bounds_m": {
+    "min_x": -1008.0,
+    "max_x": 1008.0,
+    "min_y": -1008.0,
+    "max_y": 1008.0
+  },
+  "gps_bounds": {
+    "min_lat": 23.247401,
+    "max_lat": 23.265605,
+    "min_lon": 77.383157,
+    "max_lon": 77.402868
+  },
+  "osm_counts": {
+    "landmarks": 7,
+    "water_bodies": 6,
+    "parks": 2,
+    "vip_road_segments": 7,
+    "bridges": 5,
+    "roads": 326,
+    "footways": 3,
+    "buildings": 3201
+  },
+  "obj_stats": {
+    "verts": 32464,
+    "faces": 44171,
+    "buildings_extruded": 3201,
+    "objects": {
+      "Terrain": {
+        "verts": 4096,
+        "faces": 7938
+      },
+      "UpperLakeWater": {
+        "verts": 4,
+        "faces": 2
+      },
+      "VIPRoad": {
+        "verts": 268,
+        "faces": 360
+      },
+      "RajaBhojSetu": {
+        "verts": 68,
+        "faces": 96
+      },
+      "RajaBhojBastion": {
+        "verts": 184,
+        "faces": 352
+      },
+      "RajaBhojStatuePlaceholder": {
+        "verts": 174,
+        "faces": 320
+      },
+      "Buildings": {
+        "verts": 27670,
+        "faces": 35103
+      }
+    }
+  },
+  "terrain": {
+    "heightmap_file": "terrain/bhojtal_heightmap_ue5_253x253_16bit.png",
+    "width_px": 253,
+    "height_px": 253,
+    "bit_depth": 16,
+    "elevation_source": "NASA SRTM 30m (1-arcsecond DEM via OpenTopoData API, sampled at 64x64 = 32m native spacing)",
+    "raw_min_elev_m": 498.0,
+    "raw_max_elev_m": 569.0,
+    "padded_min_elev_m": 497.0,
+    "padded_max_elev_m": 570.0,
+    "range_m": 73.0,
+    "water_level_m": 506.0,
+    "ul_water_samples": 1516
+  },
+  "unreal_engine_5_9": {
+    "coordinate_note": "+X = East, -Y = North (matches top-to-bottom PNG row order with zero flip), +Z = Up, units = cm",
+    "recommended_section_size": "63x63 quads (2x2 sections, 2x2 components = 253x253 overall)",
+    "scale_x": 800.0,
+    "scale_y": 800.0,
+    "scale_z": 14.2578,
+    "actor_location_cm": [
+      0.0,
+      0.0,
+      2750.0
+    ],
+    "water_plane_z_cm": 0.0
+  },
+  "blender": {
+    "coordinate_note": "+X = East, +Y = North, +Z = Up, units = meters",
+    "plane_size_m": 2016.0,
+    "subdivisions": 252,
+    "displace_strength_m": 73.0,
+    "displace_midlevel": 0.123288,
+    "color_space": "Non-Color",
+    "water_plane_z_m": 0.0
+  },
+  "references": [
+    {
+      "file": "references/01_bhojtal_raja_bhoj_sunset_4160x3120.jpg",
+      "width_px": 4160,
+      "height_px": 3120,
+      "bytes": 1309957,
+      "sha256": "3874849747fd5040ca7262f97eeebcb22db03427348bfc216937f114640f6901",
+      "author": "Akshat.saxena21",
+      "date": "2016-02-13",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bhojtal_and_Raja_Bhoj_Statue_at_sunset.jpg"
+    },
+    {
+      "file": "references/02_statue_raja_bhoja_profile_2715x4272.jpg",
+      "width_px": 2715,
+      "height_px": 4272,
+      "bytes": 5904902,
+      "sha256": "a8c32b615a97653822368d2c2d69cc8f494c550ee7fd11393a4c8e23ceed3f3d",
+      "author": "Bernard Gagnon",
+      "date": "2013-12-03",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Statue_of_Raja_Bhoja_02.jpg"
+    },
+    {
+      "file": "references/03_statue_raja_bhoja_front_2446x3514.jpg",
+      "width_px": 2446,
+      "height_px": 3514,
+      "bytes": 5778162,
+      "sha256": "e444eae0c89866182dc7929e1ff2179111ef2bdbe1128d92883674313fde6ea7",
+      "author": "Bernard Gagnon",
+      "date": "2013-12-03",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Statue_of_Raja_Bhoja_01.jpg"
+    },
+    {
+      "file": "references/04_raja_bhoj_statue_water_2983x3570.jpg",
+      "width_px": 2983,
+      "height_px": 3570,
+      "bytes": 1037981,
+      "sha256": "2fccbb8d92bf9a665acf70f4c50d1dbeaa8c9ba2a69053505f128ac591d8b795",
+      "author": "Sidheeq",
+      "date": "2017-08-20",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Raja_Bhoj%27s_statue_in_Bhopal_(Madhya_Pradesh).jpg"
+    },
+    {
+      "file": "references/05_vip_road_bhopal_3648x2736.jpg",
+      "width_px": 3648,
+      "height_px": 2736,
+      "bytes": 1905582,
+      "sha256": "3888d891ffc9d93b057dfd367ba769d1116b9de788bbb1f40f110557825f3009",
+      "author": "Ajay DAs / Abhishek727",
+      "date": "2009-11-25",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:VIP_Road_Bhopal.JPG"
+    }
+  ],
+  "files": [
+    {
+      "path": "ATTRIBUTION.md",
+      "bytes": 3312
+    },
+    {
+      "path": "README.md",
+      "bytes": 8264
+    },
+    {
+      "path": "blockout/bhojtal_scene_blockout.mtl",
+      "bytes": 543
+    },
+    {
+      "path": "blockout/bhojtal_scene_blockout.obj",
+      "bytes": 1648077
+    },
+    {
+      "path": "osm/bhojtal_layout.geojson",
+      "bytes": 1120317
+    },
+    {
+      "path": "osm/bhojtal_local_meters.json",
+      "bytes": 721101
+    },
+    {
+      "path": "osm/bhojtal_vip_road_hero.osm",
+      "bytes": 4898204
+    },
+    {
+      "path": "osm/upper_lake_full.osm",
+      "bytes": 112846
+    },
+    {
+      "path": "previews/bhojtal_3d_viewer.html",
+      "bytes": 152378
+    },
+    {
+      "path": "previews/heightmap_relief_preview.png",
+      "bytes": 437078
+    },
+    {
+      "path": "previews/osm_layout_map.png",
+      "bytes": 161799
+    },
+    {
+      "path": "references/01_bhojtal_raja_bhoj_sunset_4160x3120.jpg",
+      "bytes": 1309957
+    },
+    {
+      "path": "references/02_statue_raja_bhoja_profile_2715x4272.jpg",
+      "bytes": 5904902
+    },
+    {
+      "path": "references/03_statue_raja_bhoja_front_2446x3514.jpg",
+      "bytes": 5778162
+    },
+    {
+      "path": "references/04_raja_bhoj_statue_water_2983x3570.jpg",
+      "bytes": 1037981
+    },
+    {
+      "path": "references/05_vip_road_bhopal_3648x2736.jpg",
+      "bytes": 1905582
+    },
+    {
+      "path": "scripts/blender_import_bhojtal.py",
+      "bytes": 9887
+    },
+    {
+      "path": "scripts/ue5_setup_bhojtal.py",
+      "bytes": 4894
+    },
+    {
+      "path": "terrain/bhojtal_heightmap_ue5_253x253_16bit.png",
+      "bytes": 63885
+    },
+    {
+      "path": "terrain/terrain_metadata.json",
+      "bytes": 1449
+    }
+  ]
+}
