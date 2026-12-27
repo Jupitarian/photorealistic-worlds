@@ -4,15 +4,17 @@ Blender 4.x / 5.x One-Click Scene Importer — Bhojtal (VIP Road & Statue of Raj
 
 Usage:
   1. Open Blender -> Scripting workspace -> Open this file -> Run Script
-  OR via CLI:
-  blender --python /path/to/bhopal-bhojtal-3d-pack/scripts/blender_import_bhojtal.py
+  OR via CLI (macOS):
+  /Applications/Blender.app/Contents/MacOS/Blender --python bhopal/bhojtal/scripts/blender_import_bhojtal.py
+  (Override pack location anytime with BHOJTAL_PACK_DIR=/path/to/bhopal/bhojtal)
 
 What it builds:
   - Metric scene (meters, +X East, +Y North, +Z Up, Upper Lake water at Z=0.0)
   - 2,016m x 2,016m displaced 253x253 Terrain from the 16-bit SRTM DEM heightmap
   - Greybox OBJ blockout (VIP Road, Raja Bhoj Setu, bastion, statue placeholder, OSM buildings)
     with the low-res OBJ Terrain hidden in favor of the displaced 253x253 mesh
-  - Starter Principled BSDF materials + Nishita Sunset Sky matching Photo #1
+  - Starter Principled BSDF materials + Blender 4.x/5.x safe sunset sky matching Photo #1
+  - Apple Silicon Metal + MetalRT + GPU OpenImageDenoise defaults (on macOS) and 5 km viewport clip
   - 5 cameras (Cam_01_Sunset_Hero .. Cam_05_VIPRoad_Causeway) linked to the full-res
     Wikimedia Commons reference photos as semi-transparent camera background images
 """
@@ -20,17 +22,74 @@ What it builds:
 import json
 import math
 import os
+import sys
 import bpy
 from mathutils import Vector
 
-# Fallback path if Blender runs the script from a copied text datablock without __file__
-PACK_DIR_FALLBACK = r"/home/antigravity/bhopal-bhojtal-3d-pack"
 
-if "__file__" in globals():
-    _here = os.path.dirname(os.path.abspath(__file__))
-    PACK_DIR = os.path.abspath(os.path.join(_here, ".."))
-else:
-    PACK_DIR = PACK_DIR_FALLBACK
+def _is_valid_pack_dir(path):
+    return bool(path) and os.path.isfile(os.path.join(path, "terrain", "terrain_metadata.json"))
+
+
+def resolve_pack_dir():
+    candidates = []
+
+    # 1. Explicit environment variable override
+    env_dir = os.environ.get("BHOJTAL_PACK_DIR")
+    if env_dir:
+        candidates.append(os.path.abspath(os.path.expanduser(env_dir)))
+
+    # 2. Script location when invoked via CLI or file path
+    if "__file__" in globals():
+        script_path = os.path.abspath(__file__)
+        if os.path.isfile(script_path):
+            candidates.append(os.path.abspath(os.path.join(os.path.dirname(script_path), "..")))
+
+    # 3. Active Text Editor datablock when run inside Blender UI
+    try:
+        space = getattr(bpy.context, "space_data", None)
+        if space and getattr(space, "type", None) == "TEXT_EDITOR" and getattr(space, "text", None):
+            text_fp = bpy.path.abspath(space.text.filepath) if space.text.filepath else ""
+            if text_fp and os.path.isfile(text_fp):
+                candidates.append(os.path.abspath(os.path.join(os.path.dirname(text_fp), "..")))
+    except Exception:
+        pass
+
+    # 4. Any loaded text datablock referencing blender_import_bhojtal.py
+    try:
+        for txt in bpy.data.texts:
+            raw_fp = getattr(txt, "filepath", "")
+            if raw_fp and raw_fp.replace("\\", "/").endswith("blender_import_bhojtal.py"):
+                resolved_fp = bpy.path.abspath(raw_fp)
+                if os.path.isfile(resolved_fp):
+                    candidates.append(os.path.abspath(os.path.join(os.path.dirname(resolved_fp), "..")))
+    except Exception:
+        pass
+
+    # 5. Saved .blend file located inside bhopal/bhojtal or bhopal/bhojtal/scenes
+    blend_fp = getattr(bpy.data, "filepath", "")
+    if blend_fp:
+        blend_dir = os.path.dirname(os.path.abspath(blend_fp))
+        candidates.append(blend_dir)
+        candidates.append(os.path.abspath(os.path.join(blend_dir, "..")))
+
+    # 6. Default repo clone location under home directory
+    candidates.append(os.path.expanduser("~/photorealistic-worlds/bhopal/bhojtal"))
+
+    seen = set()
+    for candidate in candidates:
+        norm = os.path.normpath(candidate)
+        if norm in seen:
+            continue
+        seen.add(norm)
+        if _is_valid_pack_dir(norm):
+            return norm
+
+    raise FileNotFoundError(
+        "Could not locate the Bhojtal reference pack (missing terrain/terrain_metadata.json). "
+        "Run via `blender --python bhopal/bhojtal/scripts/blender_import_bhojtal.py` "
+        "or set the BHOJTAL_PACK_DIR environment variable to your bhopal/bhojtal folder."
+    )
 
 
 def get_or_create_collection(name, parent=None):
@@ -96,23 +155,76 @@ def setup_nishita_sunset():
     bg.inputs["Strength"].default_value = 0.85
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.location = (-140, 0)
-    sky.sky_type = "NISHITA"
-    sky.sun_disc = True
+
+    # Blender 5.0+ renamed NISHITA to MULTIPLE_SCATTERING / SINGLE_SCATTERING
+    valid_sky_types = {item.identifier for item in sky.bl_rna.properties["sky_type"].enum_items}
+    for candidate in ("MULTIPLE_SCATTERING", "SINGLE_SCATTERING", "NISHITA"):
+        if candidate in valid_sky_types:
+            sky.sky_type = candidate
+            break
+
     # Feb 13 sunset over Bhojtal (~256 deg WSW, low elevation ~3.5 deg) matching Photo #1
-    sky.sun_elevation = math.radians(3.5)
-    sky.sun_rotation = math.radians(254.0)
-    sky.air_density = 1.6
-    sky.dust_density = 2.8
-    sky.ozone_density = 1.8
+    sky_params = {
+        "sun_disc": True,
+        "sun_elevation": math.radians(3.5),
+        "sun_rotation": math.radians(254.0),
+        "air_density": 1.6,
+        "dust_density": 2.8,
+        "ozone_density": 1.8,
+    }
+    for attr, val in sky_params.items():
+        if hasattr(sky, attr):
+            setattr(sky, attr, val)
+
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
 
+def configure_render_and_viewport(scene):
+    try:
+        scene.render.engine = "CYCLES"
+    except Exception as exc:
+        print(f"[Bhojtal] Warning: could not set render engine to CYCLES: {exc}")
+
+    if sys.platform == "darwin":
+        try:
+            cycles_addon = bpy.context.preferences.addons.get("cycles")
+            if cycles_addon is not None:
+                prefs = cycles_addon.preferences
+                prefs.compute_device_type = "METAL"
+                if hasattr(prefs, "get_devices"):
+                    prefs.get_devices()
+                for device in getattr(prefs, "devices", ()):
+                    device.use = device.type != "CPU"
+                if hasattr(prefs, "use_metalrt"):
+                    prefs.use_metalrt = True
+            if hasattr(scene.cycles, "use_metalrt"):
+                scene.cycles.use_metalrt = True
+            scene.cycles.device = "GPU"
+            scene.cycles.use_denoising = True
+            scene.cycles.samples = 96
+            scene.cycles.preview_samples = 32
+        except Exception as exc:
+            print(f"[Bhojtal] Warning: could not configure Cycles Metal defaults: {exc}")
+
+    try:
+        screen = getattr(bpy.context, "screen", None)
+        if screen is not None:
+            for area in screen.areas:
+                if area.type == "VIEW_3D":
+                    for space in area.spaces:
+                        if space.type == "VIEW_3D":
+                            space.clip_end = 5000.0
+    except Exception as exc:
+        print(f"[Bhojtal] Warning: could not adjust 3D viewport clip_end: {exc}")
+
+
 def main():
-    meta_path = os.path.join(PACK_DIR, "terrain", "terrain_metadata.json")
-    local_path = os.path.join(PACK_DIR, "osm", "bhojtal_local_meters.json")
-    obj_path = os.path.join(PACK_DIR, "blockout", "bhojtal_scene_blockout.obj")
-    hm_path = os.path.join(PACK_DIR, "terrain", "bhojtal_heightmap_ue5_253x253_16bit.png")
+    pack_dir = resolve_pack_dir()
+    meta_path = os.path.join(pack_dir, "terrain", "terrain_metadata.json")
+    local_path = os.path.join(pack_dir, "osm", "bhojtal_local_meters.json")
+    obj_path = os.path.join(pack_dir, "blockout", "bhojtal_scene_blockout.obj")
+    hm_path = os.path.join(pack_dir, "terrain", "bhojtal_heightmap_ue5_253x253_16bit.png")
 
     with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
@@ -138,18 +250,21 @@ def main():
     mat_statue = make_bsdf_material("RajaBhoj_Bronze", (0.20, 0.16, 0.10), roughness=0.38, metallic=0.88)
     mat_buildings = make_bsdf_material("Bhopal_BuildingMassing", (0.48, 0.45, 0.40), roughness=0.85)
 
-    # 1. High-res 253x253 displaced Terrain from 16-bit PNG
+    # 1. High-res 253x253 displaced Terrain from 16-bit PNG (avoids 100-cut subdivide cap)
     bl_cfg = meta["blender"]
     plane_size = bl_cfg["plane_size_m"]
-    bpy.ops.mesh.primitive_plane_add(size=plane_size, location=(0.0, 0.0, 0.0))
+    grid_x = int(meta["width_px"])
+    grid_y = int(meta["height_px"])
+    bpy.ops.mesh.primitive_grid_add(
+        x_subdivisions=grid_x,
+        y_subdivisions=grid_y,
+        size=plane_size,
+        calc_uvs=True,
+        location=(0.0, 0.0, 0.0),
+    )
     terrain_obj = bpy.context.active_object
     terrain_obj.name = "Bhojtal_Terrain_253x253"
     move_to_collection(terrain_obj, col_env)
-
-    bpy.ops.object.mode_set(mode="EDIT")
-    # 252 cuts -> 253x253 vertices (matches UE5 Landscape exactly!)
-    bpy.ops.mesh.subdivide(number_cuts=int(bl_cfg["subdivisions"]) - 1)
-    bpy.ops.object.mode_set(mode="OBJECT")
 
     tex = bpy.data.textures.new("Bhojtal_DEM_16bit", type="IMAGE")
     img = bpy.data.images.load(hm_path, check_existing=True)
@@ -216,7 +331,7 @@ def main():
         cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
         col_cams.objects.link(cam_obj)
 
-        ref_abs = os.path.join(PACK_DIR, cam_info["reference_file"])
+        ref_abs = os.path.join(pack_dir, cam_info["reference_file"])
         if os.path.exists(ref_abs):
             cam_data.show_background_images = True
             bg = cam_data.background_images.new()
@@ -231,11 +346,12 @@ def main():
     if hero_cam is not None:
         scene.camera = hero_cam
 
-    # 5. Sunset Nishita Sky
+    # 5. Sunset Sky (Blender 4.x/5.x safe) + macOS Metal / viewport clip defaults
     setup_nishita_sunset()
-    print(f"[Bhojtal] Import complete from: {PACK_DIR}")
+    configure_render_and_viewport(scene)
+    print(f"[Bhojtal] Import complete from: {pack_dir}")
     print(f"[Bhojtal] Active camera: {scene.camera.name if scene.camera else 'None'}")
-    print(f"[Bhojtal] Terrain 253x253 displace strength={bl_cfg['displace_strength_m']}m midlevel={bl_cfg['displace_midlevel']}")
+    print(f"[Bhojtal] Terrain {grid_x}x{grid_y} displace strength={bl_cfg['displace_strength_m']}m midlevel={bl_cfg['displace_midlevel']}")
 
 
 if __name__ == "__main__":

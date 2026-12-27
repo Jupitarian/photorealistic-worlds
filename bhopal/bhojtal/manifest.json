@@ -173,7 +173,7 @@
     },
     {
       "path": "README.md",
-      "bytes": 8264
+      "bytes": 9495
     },
     {
       "path": "blockout/bhojtal_scene_blockout.mtl",
@@ -182,6 +182,10 @@
     {
       "path": "blockout/bhojtal_scene_blockout.obj",
       "bytes": 1648077
+    },
+    {
+      "path": "docs/antigravity_blender_macos.md",
+      "bytes": 10513
     },
     {
       "path": "osm/bhojtal_layout.geojson",
@@ -233,7 +237,7 @@
     },
     {
       "path": "scripts/blender_import_bhojtal.py",
-      "bytes": 9887
+      "bytes": 14622
     },
     {
       "path": "scripts/ue5_setup_bhojtal.py",

@@ -20,7 +20,9 @@ A drop-in **full-resolution reference pack + OpenStreetMap & NASA SRTM 30m DEM l
 ## Directory Overview
 
 ```text
-bhopal-bhojtal-3d-pack/
+bhopal/bhojtal/
+├── docs/
+│   └── antigravity_blender_macos.md    # Apple M3 Pro (18 GB) Antigravity + Gemini + Blender MCP guide
 ├── references/                         # Full-res Wikimedia Commons CC BY-SA originals (#1–#5)
 │   ├── 01_bhojtal_raja_bhoj_sunset_4160x3120.jpg
 │   ├── 02_statue_raja_bhoja_profile_2715x4272.jpg
@@ -39,7 +41,7 @@ bhopal-bhojtal-3d-pack/
 │   ├── bhojtal_scene_blockout.obj      # 32,464 verts, 44,171 faces (7 named objects, 3,201 buildings)
 │   └── bhojtal_scene_blockout.mtl
 ├── scripts/
-│   ├── blender_import_bhojtal.py       # 1-click Blender 4.x/5.x scene builder
+│   ├── blender_import_bhojtal.py       # Blender 4.x/5.x scene builder (with macOS Metal GPU defaults)
 │   └── ue5_setup_bhojtal.py            # UE 5.9 Editor Python landmark/camera/water spawner
 ├── previews/
 │   ├── bhojtal_3d_viewer.html          # Self-contained interactive WebGL2 3D explorer
@@ -48,6 +50,21 @@ bhopal-bhojtal-3d-pack/
 ├── manifest.json                       # Machine-readable file index, SHA-256 hashes, stats
 ├── ATTRIBUTION.md                      # Required CC BY-SA, ODbL, and SRTM credits
 └── README.md                           # This guide
+```
+
+---
+
+## Google Antigravity + Gemini + Blender MCP (Recommended Local Workflow)
+
+You can drive the entire Blender build locally using **Google Antigravity + Gemini (Neon, Helium, or Orchestrator)** via [`mcp-for-blender`](https://github.com/ahujasid/mcp-for-blender) — no Claude or OpenAI subscription required.
+
+* **Full macOS Apple M3 Pro (18 GB) Setup & Starter Prompts:** [`docs/antigravity_blender_macos.md`](docs/antigravity_blender_macos.md)
+* **Automatic Workspace Rules:** [`../../GEMINI.md`](../../GEMINI.md) (loaded automatically when you open the `photorealistic-worlds` repo root in Antigravity App, IDE, or `agy` CLI)
+
+```bash
+brew install uv
+uvx mcp-for-blender setup
+# Select Antigravity, restart Antigravity (Cmd+Q), keep Blender open (N -> MCP for Blender)
 ```
 
 ---
@@ -67,16 +84,20 @@ bhopal-bhojtal-3d-pack/
    * In UE 5.9: **Tools → Execute Python Script…** → select `scripts/ue5_setup_bhojtal.py` (update `PACK_DIR_FALLBACK` only if you move the script outside the pack folder).
    * Spawns `Bhojtal/Landmarks` (`TargetPoint` markers), `Bhojtal/Cameras` (5 `CineCameraActor` cameras matching Photos `#1–#5`), and `Bhojtal/Water` (`Z = 0.0` reference plane ready to swap for the Water Plugin's `WaterBodyLake`).
 4. **Connect UE 5.9's Experimental MCP Server:**
-   * Launch UE 5.9 with its MCP server enabled and attach Claude Code, Codex, or Cursor so the agent can inspect cameras, tweak Lumen/Atmosphere, place Nanite props, and assemble hero assets iteratively.
+   * Launch UE 5.9 with its MCP server enabled and attach **Google Antigravity (Gemini)**, Claude Code, Codex, or Cursor so the agent can inspect cameras, tweak Lumen/Atmosphere, place Nanite props, and assemble hero assets iteratively.
 
 ---
 
 ## Blender Quickstart (4.x / 5.x)
 
 ### Option A — One-Click Script (Recommended)
-1. Open Blender → **Scripting** workspace → Open `scripts/blender_import_bhojtal.py` → click **Run Script**  
-   *(Or CLI: `blender --python /path/to/bhopal-bhojtal-3d-pack/scripts/blender_import_bhojtal.py`)*
-2. The script sets metric units, builds the **`2,016 m × 2,016 m` displaced `253 × 253` terrain** (`strength = 73.0 m`, `midlevel = 0.123288`, `Non-Color`), imports the OBJ blockout with starter Principled BSDF materials, sets up a **golden sunset Nishita Sky** (`sun_elevation = 3.5°`, `sun_rotation = 254°`), and creates **5 cameras (`Cam_01_Sunset_Hero`–`Cam_05_VIPRoad_Causeway`)** with Photos `#1–#5` loaded as semi-transparent (`alpha = 0.35`) background overlays!
+1. Run via CLI on macOS:
+   ```bash
+   /Applications/Blender.app/Contents/MacOS/Blender \
+     --python bhopal/bhojtal/scripts/blender_import_bhojtal.py
+   ```
+   *(Or open Blender → **Scripting** workspace → Open `bhopal/bhojtal/scripts/blender_import_bhojtal.py` → click **Run Script**; override location anytime via `BHOJTAL_PACK_DIR`.)*
+2. The script sets metric units, builds an exact **`253 × 253` grid terrain** (`2,016 m × 2,016 m`, `strength = 73.0 m`, `midlevel = 0.123288`, `Non-Color`), imports the OBJ blockout with starter Principled BSDF materials, sets up a **Blender 4.x/5.x-safe sunset sky** (`MULTIPLE_SCATTERING` / `SINGLE_SCATTERING` / `NISHITA` auto-detected), enables **Cycles Metal GPU + MetalRT + OpenImageDenoise** on Apple Silicon macOS with a `5,000 m` viewport clip, and creates **5 cameras (`Cam_01_Sunset_Hero`–`Cam_05_VIPRoad_Causeway`)** with Photos `#1–#5` loaded as semi-transparent (`alpha = 0.35`) background overlays!
 
 ### Option B — Raw `.osm` Import (Blosm / BlenderGIS)
 If you want procedural roofs, road widths, or textures directly in Blender, load `osm/bhojtal_vip_road_hero.osm` inside Blosm / BlenderGIS and align its origin to `23.2565032° N, 77.3930124° E`.
