@@ -66,7 +66,7 @@ Never shift the scene origin or rescale the displaced terrain independently of `
 - **Uppercase enums:** Render engines and identifiers are uppercase (e.g., `scene.render.engine = "CYCLES"`). Always verify against `bl_rna.properties[...].enum_items` when uncertain.
 - **Blender 5.0 compositor & video removals:** `scene.node_tree` was removed (use `scene.compositing_node_group`); `FFMPEG` was removed from `image_settings.file_format` (render PNG sequences).
 - **Stale references & transforms:** Re-fetch objects with `bpy.data.objects.get(name)` after opening any `.blend` file. For non-uniformly scaled rotated roofs/brackets, bake rotation into mesh data via `mesh.transform(...)` before scaling to prevent shear.
-- **Terrain grid subdivision:** Never rely on Edit-Mode `bpy.ops.mesh.subdivide(number_cuts=252)` (capped at 100 in Blender). Use `bpy.ops.mesh.primitive_grid_add(x_subdivisions=253, y_subdivisions=253, ...)`.
+- **Terrain grid subdivision:** Never rely on Edit-Mode `bpy.ops.mesh.subdivide(number_cuts=252)` (capped at 100 in Blender). Use `bpy.ops.mesh.primitive_grid_add(x_subdivisions=252, y_subdivisions=252, ...)` (`252` subdivisions produces exact `253 × 253 = 64,009` vertices and `252 × 252 = 63,504` quads).
 
 ---
 

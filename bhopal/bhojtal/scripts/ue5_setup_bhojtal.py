@@ -20,26 +20,41 @@ import json
 import os
 import unreal
 
-# Update if you move the pack directory on your workstation
-PACK_DIR_FALLBACK = r"/home/antigravity/bhopal-bhojtal-3d-pack"
-
-if "__file__" in globals():
-    _here = os.path.dirname(os.path.abspath(__file__))
-    PACK_DIR = os.path.abspath(os.path.join(_here, ".."))
-else:
-    PACK_DIR = PACK_DIR_FALLBACK
+def _is_valid_pack_dir(path):
+    return bool(path) and os.path.isfile(os.path.join(path, "terrain", "terrain_metadata.json"))
 
 
-def load_json(rel_path):
-    full_path = os.path.join(PACK_DIR, rel_path)
+def resolve_pack_dir():
+    candidates = []
+    env_dir = os.environ.get("BHOJTAL_PACK_DIR")
+    if env_dir:
+        candidates.append(os.path.abspath(os.path.expanduser(env_dir)))
+    if "__file__" in globals():
+        script_path = os.path.abspath(__file__)
+        if os.path.isfile(script_path):
+            candidates.append(os.path.abspath(os.path.join(os.path.dirname(script_path), "..")))
+    candidates.append(os.path.expanduser("~/photorealistic-worlds/bhopal/bhojtal"))
+    for candidate in candidates:
+        norm = os.path.normpath(candidate)
+        if _is_valid_pack_dir(norm):
+            return norm
+    raise FileNotFoundError(
+        "Could not locate the Bhojtal reference pack (missing terrain/terrain_metadata.json). "
+        "Set BHOJTAL_PACK_DIR to your bhopal/bhojtal directory."
+    )
+
+
+def load_json(pack_dir, rel_path):
+    full_path = os.path.join(pack_dir, rel_path)
     with open(full_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def main():
-    meta = load_json(os.path.join("terrain", "terrain_metadata.json"))
-    local_data = load_json(os.path.join("osm", "bhojtal_local_meters.json"))
-    manifest = load_json("manifest.json")
+    pack_dir = resolve_pack_dir()
+    meta = load_json(pack_dir, os.path.join("terrain", "terrain_metadata.json"))
+    local_data = load_json(pack_dir, os.path.join("osm", "bhojtal_local_meters.json"))
+    manifest = load_json(pack_dir, "manifest.json")
 
     actor_sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 

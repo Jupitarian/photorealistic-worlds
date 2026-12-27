@@ -45,5 +45,6 @@
     "displace_midlevel": 0.123288,
     "color_space": "Non-Color",
     "water_plane_z_m": 0.0
-  }
+  },
+  "hydro_enforced": "OSM water polygons (6 bodies) carved to <= 504.2m ASL (-1.8m below Z=0 water level) to remove SRTM 30m shoreline bleed"
 }

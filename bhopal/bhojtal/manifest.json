@@ -181,7 +181,7 @@
     },
     {
       "path": "blockout/bhojtal_scene_blockout.obj",
-      "bytes": 1648077
+      "bytes": 1651221
     },
     {
       "path": "docs/antigravity_blender_macos.md",
@@ -209,7 +209,7 @@
     },
     {
       "path": "previews/heightmap_relief_preview.png",
-      "bytes": 437078
+      "bytes": 408812
     },
     {
       "path": "previews/osm_layout_map.png",
@@ -237,19 +237,19 @@
     },
     {
       "path": "scripts/blender_import_bhojtal.py",
-      "bytes": 14622
+      "bytes": 15160
     },
     {
       "path": "scripts/ue5_setup_bhojtal.py",
-      "bytes": 4894
+      "bytes": 5607
     },
     {
       "path": "terrain/bhojtal_heightmap_ue5_253x253_16bit.png",
-      "bytes": 63885
+      "bytes": 68304
     },
     {
       "path": "terrain/terrain_metadata.json",
-      "bytes": 1449
+      "bytes": 1592
     }
   ]
 }

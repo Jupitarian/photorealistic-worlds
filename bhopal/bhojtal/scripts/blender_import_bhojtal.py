@@ -219,7 +219,19 @@ def configure_render_and_viewport(scene):
         print(f"[Bhojtal] Warning: could not adjust 3D viewport clip_end: {exc}")
 
 
+def clear_default_startup_objects():
+    removed = []
+    for name in ("Cube", "Camera", "Light"):
+        obj = bpy.data.objects.get(name)
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+            removed.append(name)
+    if removed:
+        print(f"[Bhojtal] Removed default startup objects: {removed}")
+
+
 def main():
+    clear_default_startup_objects()
     pack_dir = resolve_pack_dir()
     meta_path = os.path.join(pack_dir, "terrain", "terrain_metadata.json")
     local_path = os.path.join(pack_dir, "osm", "bhojtal_local_meters.json")
@@ -250,11 +262,11 @@ def main():
     mat_statue = make_bsdf_material("RajaBhoj_Bronze", (0.20, 0.16, 0.10), roughness=0.38, metallic=0.88)
     mat_buildings = make_bsdf_material("Bhopal_BuildingMassing", (0.48, 0.45, 0.40), roughness=0.85)
 
-    # 1. High-res 253x253 displaced Terrain from 16-bit PNG (avoids 100-cut subdivide cap)
+    # 1. High-res 253x253 displaced Terrain from 16-bit PNG (252 quads -> 253x253 verts, avoids 100-cut subdivide cap)
     bl_cfg = meta["blender"]
     plane_size = bl_cfg["plane_size_m"]
-    grid_x = int(meta["width_px"])
-    grid_y = int(meta["height_px"])
+    grid_x = int(bl_cfg["subdivisions"])
+    grid_y = int(bl_cfg["subdivisions"])
     bpy.ops.mesh.primitive_grid_add(
         x_subdivisions=grid_x,
         y_subdivisions=grid_y,
@@ -349,9 +361,11 @@ def main():
     # 5. Sunset Sky (Blender 4.x/5.x safe) + macOS Metal / viewport clip defaults
     setup_nishita_sunset()
     configure_render_and_viewport(scene)
+    n_verts = len(terrain_obj.data.vertices)
+    n_polys = len(terrain_obj.data.polygons)
     print(f"[Bhojtal] Import complete from: {pack_dir}")
     print(f"[Bhojtal] Active camera: {scene.camera.name if scene.camera else 'None'}")
-    print(f"[Bhojtal] Terrain {grid_x}x{grid_y} displace strength={bl_cfg['displace_strength_m']}m midlevel={bl_cfg['displace_midlevel']}")
+    print(f"[Bhojtal] Terrain {n_verts} verts / {n_polys} quads (253x253) displace strength={bl_cfg['displace_strength_m']}m midlevel={bl_cfg['displace_midlevel']}")
 
 
 if __name__ == "__main__":
